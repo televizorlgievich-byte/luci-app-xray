@@ -1,0 +1,27 @@
+name: Build luci-app-xray apk
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: openwrt/sdk:ramips-mt7621-25.12.6
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup feeds and build
+        run: |
+          cp feeds.conf.default /builder/
+          echo "src-link custom $GITHUB_WORKSPACE" >> /builder/feeds.conf.default
+          cd /builder
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+          make defconfig
+          make package/luci-app-xray/compile V=s
+
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: luci-app-xray-mt7621-apk
+          path: /builder/bin/packages/mipsel_24kc/custom/*.apk
