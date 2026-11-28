@@ -17,12 +17,12 @@ jobs:
           cd /builder
           cp feeds.conf.default feeds.conf
           echo "src-link custom $GITHUB_WORKSPACE" >> feeds.conf
-          ./scripts/feeds update custom
-          ./scripts/feeds install -p custom luci-app-xray
+          ./scripts/feeds update -a
+          ./scripts/feeds install -p custom core
           make defconfig
-          make package/luci-app-xray/compile V=s
+          make package/feeds/custom/core/compile V=s
           mkdir -p "$GITHUB_WORKSPACE/output"
-          find /builder/bin/packages/ -name "*.apk" -exec cp {} "$GITHUB_WORKSPACE/output/" \;
+          find /builder/bin/packages/ -name "*xray*.apk" -exec cp {} "$GITHUB_WORKSPACE/output/" \;
 
       - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
