@@ -7,21 +7,25 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: openwrt/sdk:ramips-mt7621-25.12.6
+      options: --user root
     steps:
       - uses: actions/checkout@v4
 
       - name: Setup feeds and build
         run: |
-          cp feeds.conf.default /builder/
-          echo "src-link custom $GITHUB_WORKSPACE" >> /builder/feeds.conf.default
+          git config --global --add safe.directory '*'
           cd /builder
+          cp feeds.conf.default feeds.conf
+          echo "src-link custom $GITHUB_WORKSPACE" >> feeds.conf
           ./scripts/feeds update -a
           ./scripts/feeds install -a
           make defconfig
           make package/luci-app-xray/compile V=s
+          mkdir -p "$GITHUB_WORKSPACE/output"
+          find /builder/bin/packages/ -name "*.apk" -exec cp {} "$GITHUB_WORKSPACE/output/" \;
 
       - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
         with:
           name: luci-app-xray-mt7621-apk
-          path: /builder/bin/packages/mipsel_24kc/custom/*.apk
+          path: output/*.apk
