@@ -17,8 +17,8 @@ jobs:
           cd /builder
           cp feeds.conf.default feeds.conf
           echo "src-link custom $GITHUB_WORKSPACE" >> feeds.conf
-          ./scripts/feeds update -a
-          ./scripts/feeds install -a
+          ./scripts/feeds update custom
+          ./scripts/feeds install -p custom luci-app-xray
           make defconfig
           make package/luci-app-xray/compile V=s
           mkdir -p "$GITHUB_WORKSPACE/output"
